@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamVault</title>
+  <style>
+    :root {
+      --bg: #0F1D26;
+      --surface: #162834;
+      --accent: #F27420;
+      --text: #F4F7F9;
+      --muted: #94A8B3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px; }
+    header { max-width: 1200px; margin: 0 auto 24px; display: flex; justify-content: space-between; align-items: center; }
+    h1 { font-size: 1.5rem; letter-spacing: 0.5px; }
+    h1 span { color: var(--accent); }
+    .grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+    .card { background: var(--surface); border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s; border: 1px solid transparent; }
+    .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .thumb { height: 150px; background: #0a141a; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 2.5rem; }
+    .info { padding: 14px; }
+    .title { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+    .modal.active { display: flex; }
+    .player-box { width: 100%; max-width: 900px; background: var(--surface); border-radius: 12px; overflow: hidden; }
+    .player-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+    .close { background: var(--accent); color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    video { width: 100%; max-height: 75vh; display: block; background: #000; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Stream<span>Vault</span></h1>
+    <div style="color: var(--muted); font-size: 0.9rem;">Public Cloud Library</div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="modal" id="modal">
+    <div class="player-box">
+      <div class="player-header">
+        <span id="modalTitle" style="font-weight: 600;"></span>
+        <button class="close" onclick="closePlayer()">Close</button>
+      </div>
+      <video id="videoPlayer" controls autoplay></video>
+    </div>
+  </div>
+
+  <script>
+    // Replace these URLs with your Cloudflare R2 / cloud storage public links
+    const videos = [
+      { title: "Sample Video 1", meta: "1080p • MP4", url: "https://pub-your-bucket.r2.dev/video1.mp4" },
+      { title: "Sample Video 2", meta: "720p • MP4", url: "https://pub-your-bucket.r2.dev/video2.mp4" }
+    ];
+
+    const grid = document.getElementById("grid");
+    const modal = document.getElementById("modal");
+    const player = document.getElementById("videoPlayer");
+    const modalTitle = document.getElementById("modalTitle");
+
+    videos.forEach(v => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<div class="thumb">▶</div><div class="info"><div class="title">${v.title}</div><div class="meta">${v.meta}</div></div>`;
+      card.onclick = () => {
+        modalTitle.textContent = v.title;
+        player.src = v.url;
+        modal.classList.add("active");
+      };
+      grid.appendChild(card);
+    });
+
+    function closePlayer() {
+      player.pause();
+      player.src = "";
+      modal.classList.remove("active");
+    }
+  </script>
+</body>
+</html>
